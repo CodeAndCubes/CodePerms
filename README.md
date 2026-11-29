@@ -20,7 +20,7 @@
 ## Требования
 
 - Minecraft 1.7.10, запуск на Java 8.
-- CodeCore 1.1.0 или новее, зависимость `required-after:codecore`.
+- CodeCore 1.2.0 или новее, зависимость `required-after:codecore`.
 
 ## Установка
 
