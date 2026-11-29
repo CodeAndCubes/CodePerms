@@ -1,6 +1,8 @@
 # Сборка мода собирает сначала соседей линейки: инструмент разделения сторон и ядро живут в
 # отдельных репозиториях и в локальном maven, публичного зеркала у них нет. Репозитории открытые,
 # поэтому ключ для этого не нужен.
+# Соседи берутся по тегу той версии, против которой мод собирается: новый выпуск ядра в main не
+# ломает моды, которые на него ещё не перешли.
 name: Выпуск
 
 on:
@@ -18,13 +20,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: mod
+      - name: Версии соседей из сборки мода
+        id: lineup
+        run: |
+          core=$(grep -rhoE "codecore:CodeCore:[0-9][^:'\"]*" mod --include=*.gradle --include=*.kts | head -1 | sed 's/.*CodeCore://')
+          sides=$(grep -rhoE "codesides:[0-9][^:'\")]*" mod --include=*.gradle --include=*.kts | head -1 | sed 's/.*codesides://')
+          echo "codecore=v$core" >> "$GITHUB_OUTPUT"
+          echo "codesides=v$sides" >> "$GITHUB_OUTPUT"
+          echo "CodeCore v$core, CodeSides v$sides"
       - uses: actions/checkout@v4
         with:
           repository: CodeAndCubes/CodeSides
+          ref: ${{ steps.lineup.outputs.codesides }}
           path: CodeSides
       - uses: actions/checkout@v4
         with:
           repository: CodeAndCubes/CodeCore
+          ref: ${{ steps.lineup.outputs.codecore }}
           path: CodeCore
       - uses: actions/setup-java@v4
         with:
